@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enhanced Todo List</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #f2f2f2;
+  }
+
+  h1 {
+    text-align: center;
+  }
+
+  #todo-container {
+    max-width: 500px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+  }
+
+  input, button {
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+
+  #task-input {
+    width: 70%;
+    margin-right: 5px;
+  }
+
+  #add-btn {
+    padding: 10px 20px;
+    background: #28a745;
+    color: white;
+    border: none;
+    cursor: pointer;
+  }
+
+  #search-input {
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 15px;
+  }
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    background: #eee;
+    padding: 10px;
+    margin-bottom: 7px;
+    border-radius: 6px;
+    align-items: center;
+  }
+
+  li.completed span {
+    text-decoration: line-through;
+    color: gray;
+  }
+
+  .delete-btn {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+</style>
+
+</head>
+<body>
+
+<h1>Enhanced Todo List</h1>
+
+<div id="todo-container">
+
+  <div>
+    <input type="text" id="task-input" placeholder="Enter task...">
+    <button id="add-btn">Add</button>
+  </div>
+
+  <input type="text" id="search-input" placeholder="Search tasks...">
+
+  <ul id="task-list"></ul>
+
+</div>
+
+<script>
+  let tasks = [];
+
+  // Load tasks from localStorage on startup
+  function loadTasks() {
+    const data = localStorage.getItem("tasks");
+    tasks = data ? JSON.parse(data) : [];
+    renderTasks(tasks);
+  }
+
+  // Save tasks to localStorage
+  function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+  }
+
+  // Render task list
+  function renderTasks(list) {
+    const ul = document.getElementById("task-list");
+    ul.innerHTML = "";
+
+    list.forEach(task => {
+      const li = document.createElement("li");
+      li.className = task.completed ? "completed" : "";
+
+      // text
+      const span = document.createElement("span");
+      span.textContent = task.text;
+      span.style.cursor = "pointer";
+
+      // toggle complete
+      span.onclick = () => toggleCompleted(task.id);
+
+      // delete button
+      const del = document.createElement("button");
+      del.textContent = "Delete";
+      del.className = "delete-btn";
+      del.onclick = () => deleteTask(task.id);
+
+      li.append(span, del);
+      ul.append(li);
+    });
+  }
+
+  // Add new task
+  document.getElementById("add-btn").addEventListener("click", () => {
+    const text = document.getElementById("task-input").value.trim();
+    if (!text) return alert("Task cannot be empty");
+
+    const newTask = {
+      id: Date.now(),
+      text,
+      completed: false
+    };
+
+    tasks.push(newTask);
+    saveTasks();
+    renderTasks(tasks);
+
+    document.getElementById("task-input").value = "";
+  });
+
+  // Toggle completion
+  function toggleCompleted(id) {
+    tasks = tasks.map(t =>
+      t.id === id ? { ...t, completed: !t.completed } : t
+    );
+
+    saveTasks();
+    renderTasks(tasks);
+  }
+
+  // Delete task
+  function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    saveTasks();
+    renderTasks(tasks);
+  }
+
+  // Search tasks
+  document.getElementById("search-input").addEventListener("input", e => {
+    const q = e.target.value.toLowerCase();
+    const filtered = tasks.filter(t => t.text.toLowerCase().includes(q));
+    renderTasks(filtered);
+  });
+
+  // Init load
+  loadTasks();
+</script>
+
+</body>
+</html>
